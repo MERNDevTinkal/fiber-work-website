@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-page: #faf6f0;
+  --bg-surface: #ffffff;
+  --bg-sandstone: #f2e9dc;
+  --bg-elevated: #fdfaf5;
+  --text-primary: #1e1a16;
+  --text-secondary: #5c5146;
+  --text-muted: #786b5e;
+  --accent-gold: #a67c37;
+  --accent-gold-hover: #8a6326;
+  --accent-gold-soft: rgba(166, 124, 55, 0.12);
+  --accent-terracotta: #9a5b43;
+  --border-subtle: #e5d8c6;
+  --border-strong: rgba(166, 124, 55, 0.35);
+}
+
+.dark {
+  --bg-page: #12100e;
+  --bg-surface: #1b1714;
+  --bg-sandstone: #241e19;
+  --bg-elevated: #28211b;
+  --text-primary: #f5efe6;
+  --text-secondary: #c9bfb2;
+  --text-muted: #9e9284;
+  --accent-gold: #d4b06a;
+  --accent-gold-hover: #e4c587;
+  --accent-gold-soft: rgba(212, 176, 106, 0.14);
+  --accent-terracotta: #c48066;
+  --border-subtle: #2e2721;
+  --border-strong: rgba(212, 176, 106, 0.35);
+}
+
+@theme inline {
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Subtle architectural arch hairline divider */
+.arch-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border-strong) 20%,
+    var(--accent-gold) 50%,
+    var(--border-strong) 80%,
+    transparent 100%
+  );
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-gold);
+}
