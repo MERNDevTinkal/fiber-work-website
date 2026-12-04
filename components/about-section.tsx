@@ -1,12 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { MessageCircle, Phone, MapPin } from "lucide-react";
 import { BUSINESS_CONFIG } from "@/lib/business-config";
 import { ABOUT_IMAGE } from "@/lib/site-content";
 import { useLanguage } from "./providers";
+import { MediaLightbox } from "./media-lightbox";
 
 export function AboutSection({
   image: aboutImage = ABOUT_IMAGE,
@@ -14,6 +15,7 @@ export function AboutSection({
   image?: typeof ABOUT_IMAGE;
 }) {
   const { language, t } = useLanguage();
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   return (
     <section
@@ -31,7 +33,19 @@ export function AboutSection({
             className="lg:col-span-5"
           >
             <div className="mx-auto max-w-sm border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 shadow-md">
-              <div className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--bg-sandstone)]">
+              <div
+                onClick={() => setLightboxOpen(true)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setLightboxOpen(true);
+                  }
+                }}
+                aria-label="Open full size image"
+                className="relative aspect-[3/4] w-full cursor-zoom-in overflow-hidden bg-[var(--bg-sandstone)]"
+              >
                 <Image
                   src={aboutImage.src}
                   alt={language === "hinglish" ? aboutImage.altHinglish : aboutImage.altEn}
@@ -117,6 +131,20 @@ export function AboutSection({
           </motion.div>
         </div>
       </div>
+
+      <MediaLightbox
+        items={[
+          {
+            src: aboutImage.src,
+            alt: language === "hinglish" ? aboutImage.altHinglish : aboutImage.altEn,
+            caption: t.about.photoBadge,
+            type: "image",
+          },
+        ]}
+        currentIndex={lightboxOpen ? 0 : null}
+        onClose={() => setLightboxOpen(false)}
+        onChangeIndex={() => {}}
+      />
     </section>
   );
 }

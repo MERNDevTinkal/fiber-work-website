@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Compass, MapPin, Sparkles, Layers, Building2, Globe } from "lucide-react";
 import { HERO_IMAGES } from "@/lib/site-content";
 import { useLanguage } from "./providers";
+import { MediaLightbox } from "./media-lightbox";
 
 export function HeroSection({
   images: heroImages = HERO_IMAGES,
@@ -14,6 +15,7 @@ export function HeroSection({
 }) {
   const { language, t } = useLanguage();
   const [activeSlide, setActiveSlide] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -90,7 +92,19 @@ export function HeroSection({
             className="lg:col-span-6"
           >
             <div className="relative border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 shadow-xl sm:p-3">
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--bg-sandstone)]">
+              <div
+                onClick={() => setLightboxIndex(activeSlide)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setLightboxIndex(activeSlide);
+                  }
+                }}
+                aria-label="Open full size image"
+                className="relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden bg-[var(--bg-sandstone)]"
+              >
                 {heroImages.map((img, idx) => (
                   <div
                     key={img.src}
@@ -120,7 +134,10 @@ export function HeroSection({
                         <button
                           key={img.src}
                           type="button"
-                          onClick={() => setActiveSlide(idx)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveSlide(idx);
+                          }}
                           aria-label={`View facade image ${idx + 1}`}
                           aria-pressed={idx === activeSlide}
                           className={`h-1.5 rounded-full transition-all ${
@@ -160,6 +177,18 @@ export function HeroSection({
           ))}
         </div>
       </div>
+
+      <MediaLightbox
+        items={heroImages.map((img) => ({
+          src: img.src,
+          alt: language === "hinglish" ? img.altHinglish : img.altEn,
+          caption: t.hero.imageCaption,
+          type: "image",
+        }))}
+        currentIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onChangeIndex={setLightboxIndex}
+      />
     </section>
   );
 }
