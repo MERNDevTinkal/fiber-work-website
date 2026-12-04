@@ -4,7 +4,7 @@ import {
   ABOUT_IMAGE,
   GALLERY_ITEMS,
   HERO_IMAGES,
-  SHOWCASE_VIDEOS,
+  VIDEOS,
   type GalleryItem,
   type HeroImage,
   type VideoItem,
@@ -27,7 +27,7 @@ export function getDefaultManifest(): MediaManifest {
     heroImages: HERO_IMAGES,
     aboutImage: ABOUT_IMAGE,
     galleryItems: GALLERY_ITEMS,
-    showcaseVideos: SHOWCASE_VIDEOS,
+    showcaseVideos: VIDEOS,
   };
 }
 

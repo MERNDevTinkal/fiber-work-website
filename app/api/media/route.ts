@@ -8,8 +8,6 @@ import {
   uploadMediaFile,
 } from "@/lib/media-store";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   try {
     const manifest = await getMediaManifest();
@@ -51,7 +49,7 @@ export async function POST(req: Request) {
     const captionHinglish = String(formData.get("captionHinglish") || "").trim();
     const titleEn = String(formData.get("titleEn") || "").trim();
     const titleHinglish = String(formData.get("titleHinglish") || "").trim();
-    const aspect =
+    const orientation =
       String(formData.get("aspect") || "landscape") === "portrait"
         ? "portrait"
         : "landscape";
@@ -75,6 +73,7 @@ export async function POST(req: Request) {
           await deleteMediaFile(existing.src);
         }
         manifest.heroImages[idx] = {
+          ...existing,
           src: mediaUrl || existing.src,
           altEn: captionEn || existing.altEn,
           altHinglish: captionHinglish || captionEn || existing.altHinglish,
@@ -85,6 +84,8 @@ export async function POST(req: Request) {
         }
         manifest.heroImages.push({
           src: mediaUrl,
+          width: 1600,
+          height: 719,
           altEn: captionEn || "Architectural fiber work showcase",
           altHinglish: captionHinglish || captionEn || "Architectural fiber work showcase",
         });
@@ -94,6 +95,7 @@ export async function POST(req: Request) {
         await deleteMediaFile(manifest.aboutImage.src);
       }
       manifest.aboutImage = {
+        ...manifest.aboutImage,
         src: mediaUrl || manifest.aboutImage.src,
         altEn: captionEn || manifest.aboutImage.altEn,
         altHinglish: captionHinglish || captionEn || manifest.aboutImage.altHinglish,
@@ -123,6 +125,10 @@ export async function POST(req: Request) {
         manifest.galleryItems.unshift({
           id: `gallery-${Date.now()}`,
           src: mediaUrl,
+          width: 1200,
+          height: 900,
+          category: "facades",
+          aspectClass: "aspect-[4/3]",
           captionEn: captionEn || "Architectural Fiber Work",
           captionHinglish: captionHinglish || captionEn || "Architectural Fiber Work",
           altEn: captionEn || "Architectural Fiber Work by Abhi Creation",
@@ -147,7 +153,7 @@ export async function POST(req: Request) {
           titleHinglish: titleHinglish || titleEn || existing.titleHinglish,
           captionEn: captionEn || existing.captionEn,
           captionHinglish: captionHinglish || captionEn || existing.captionHinglish,
-          aspect,
+          orientation,
         };
       } else {
         if (!mediaUrl) {
@@ -156,12 +162,13 @@ export async function POST(req: Request) {
         manifest.showcaseVideos.unshift({
           id: `video-${Date.now()}`,
           src: mediaUrl,
+          poster: "",
+          orientation,
           titleEn: titleEn || "Work Demo",
           titleHinglish: titleHinglish || titleEn || "Kaam ka Demo",
           captionEn: captionEn || "Site and decorative fiber work showcase",
           captionHinglish:
             captionHinglish || captionEn || "Site aur decorative fiber work showcase",
-          aspect,
         });
       }
     } else {

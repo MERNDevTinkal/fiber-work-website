@@ -33,10 +33,10 @@ export function AboutSection({
             <div className="mx-auto max-w-sm border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 shadow-md">
               <div className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--bg-sandstone)]">
                 <Image
-                  src={ABOUT_IMAGE.src}
-                  alt={language === "hinglish" ? ABOUT_IMAGE.altHinglish : ABOUT_IMAGE.altEn}
-                  width={ABOUT_IMAGE.width}
-                  height={ABOUT_IMAGE.height}
+                  src={aboutImage.src}
+                  alt={language === "hinglish" ? aboutImage.altHinglish : aboutImage.altEn}
+                  width={aboutImage.width}
+                  height={aboutImage.height}
                   sizes="(max-width: 768px) 90vw, 384px"
                   className="h-full w-full origin-[61%_27%] scale-[2.85] object-cover"
                 />

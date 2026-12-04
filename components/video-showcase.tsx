@@ -6,9 +6,9 @@ import { VIDEOS } from "@/lib/site-content";
 import { useLanguage } from "./providers";
 
 export function VideoShowcase({
-  videos: showcaseVideos = SHOWCASE_VIDEOS,
+  videos: showcaseVideos = VIDEOS,
 }: {
-  videos?: typeof SHOWCASE_VIDEOS;
+  videos?: typeof VIDEOS;
 }) {
   const { language, t } = useLanguage();
 
@@ -32,7 +32,7 @@ export function VideoShowcase({
 
         {/* Responsive Video Grid — portrait & landscape aspect ratios preserved without mobile overflow */}
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {VIDEOS.map((video) => {
+          {showcaseVideos.map((video) => {
             const title =
               language === "hinglish" ? video.titleHinglish : video.titleEn;
             const caption =

@@ -26,8 +26,8 @@ export function ProjectGallery({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const filteredItems = useMemo(() => {
-    if (activeCategory === "all") return GALLERY_ITEMS;
-    return GALLERY_ITEMS.filter((item) => item.category === activeCategory);
+    if (activeCategory === "all") return galleryItems;
+    return galleryItems.filter((item) => item.category === activeCategory);
   }, [activeCategory]);
 
   const handlePrev = () => {

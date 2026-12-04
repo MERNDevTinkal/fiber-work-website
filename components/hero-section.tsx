@@ -17,7 +17,7 @@ export function HeroSection({
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_IMAGES.length);
+      setActiveSlide((prev) => (prev + 1) % heroImages.length);
     }, 5500);
     return () => window.clearInterval(timer);
   }, []);
@@ -91,7 +91,7 @@ export function HeroSection({
           >
             <div className="relative border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 shadow-xl sm:p-3">
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--bg-sandstone)]">
-                {HERO_IMAGES.map((img, idx) => (
+                {heroImages.map((img, idx) => (
                   <div
                     key={img.src}
                     className={`absolute inset-0 transition-opacity duration-700 ${
@@ -116,7 +116,7 @@ export function HeroSection({
                       {t.hero.imageCaption}
                     </span>
                     <div className="flex items-center gap-1.5" aria-label="Hero showcase slides">
-                      {HERO_IMAGES.map((img, idx) => (
+                      {heroImages.map((img, idx) => (
                         <button
                           key={img.src}
                           type="button"

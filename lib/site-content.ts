@@ -51,7 +51,15 @@ export interface ServiceItem {
   descriptionHinglish: string;
 }
 
-export const HERO_IMAGES = [
+export interface HeroImage {
+  src: string;
+  width: number;
+  height: number;
+  altEn: string;
+  altHinglish: string;
+}
+
+export const HERO_IMAGES: HeroImage[] = [
   {
     src: "/assets/images/venue-facade-wide-01.webp",
     width: 1600,
@@ -79,9 +87,9 @@ export const HERO_IMAGES = [
     altHinglish:
       "Carved panels aur golden highlights ke saath heritage-style banquet hall ka exterior",
   },
-] as const;
+] ;
 
-export const ABOUT_IMAGE = {
+export const ABOUT_IMAGE: HeroImage = {
   src: "/assets/images/team-photo-grey-suit.webp",
   width: 1536,
   height: 2048,
@@ -89,7 +97,7 @@ export const ABOUT_IMAGE = {
     "Abhimanyu Chaurasiya (on the right, wearing a light-grey suit) representing Abhi Creation Fiber Work",
   altHinglish:
     "Abhimanyu Chaurasiya (right side mein light-grey suit pehne hue) — Abhi Creation Fiber Work",
-} as const;
+};
 
 export const SERVICES: ServiceItem[] = [
   {
