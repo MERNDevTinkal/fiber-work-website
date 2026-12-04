@@ -7,7 +7,11 @@ import { ArrowRight, Compass, MapPin, Sparkles, Layers, Building2, Globe } from 
 import { HERO_IMAGES } from "@/lib/site-content";
 import { useLanguage } from "./providers";
 
-export function HeroSection() {
+export function HeroSection({
+  images: heroImages = HERO_IMAGES,
+}: {
+  images?: typeof HERO_IMAGES;
+}) {
   const { language, t } = useLanguage();
   const [activeSlide, setActiveSlide] = useState(0);
 
