@@ -71,9 +71,10 @@ export function ChatbotPanel({
           exit={{ opacity: 0, y: 16, scale: 0.98 }}
           transition={{ duration: 0.18, ease: "easeOut" }}
           style={{
+            paddingTop: "env(safe-area-inset-top, 0px)",
             paddingBottom: "env(safe-area-inset-bottom, 0px)",
           }}
-          className="fixed right-[10px] bottom-[76px] z-[39] flex h-[min(650px,calc(100dvh-106px))] w-[calc(100vw-20px)] max-w-full flex-col overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-page)] shadow-2xl md:right-6 md:bottom-[134px] md:h-[min(560px,calc(100dvh-154px))] md:w-[380px]"
+          className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--bg-page)] shadow-2xl md:inset-auto md:right-6 md:bottom-[134px] md:z-[39] md:h-[min(560px,calc(100dvh-154px))] md:w-[380px] md:rounded-2xl md:border md:border-[var(--border-strong)]"
         >
           <ChatbotHeader
             isStreaming={isStreaming}

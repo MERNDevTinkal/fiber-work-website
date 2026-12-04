@@ -82,7 +82,7 @@ export function ChatbotInput({
           onKeyDown={handleKeyDown}
           placeholder="Ask us about fiber work, designs or projects..."
           aria-label="Message Abhi Creation AI Assistant"
-          className="min-h-[48px] max-h-[130px] w-full flex-1 resize-none overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-3 text-sm leading-snug text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-gold)] focus:outline-none"
+          className="min-h-[48px] max-h-[130px] w-full flex-1 resize-none overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-3 text-base leading-snug text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-gold)] focus:outline-none md:text-sm"
         />
 
         <button
