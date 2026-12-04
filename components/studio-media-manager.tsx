@@ -251,9 +251,9 @@ export function StudioMediaManager() {
             <div className="mx-auto w-11 h-11 rounded-full bg-primary/15 text-primary flex items-center justify-center mb-2">
               <Lock className="w-5 h-5" />
             </div>
-            <h1 className="text-xl font-bold">Studio Media Access</h1>
+            <h1 className="text-xl font-bold">Photo &amp; Video Manager</h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Enter access code to manage photos &amp; videos.
+              Website ke photos aur videos badalne ke liye access code daalein.
             </p>
           </div>
 
@@ -269,7 +269,7 @@ export function StudioMediaManager() {
             autoFocus
             value={accessCode}
             onChange={(e) => setAccessCode(e.target.value)}
-            placeholder="Enter access code"
+            placeholder="Code daalein"
             className="w-full px-4 py-3 rounded-xl border border-border bg-background text-center text-lg tracking-[0.35em] font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
           />
 
@@ -283,7 +283,7 @@ export function StudioMediaManager() {
             ) : (
               <Unlock className="w-4 h-4" />
             )}
-            {authBusy ? "Verifying..." : "Unlock Studio"}
+            {authBusy ? "Check ho raha hai..." : "Open Karein"}
           </button>
 
           <div className="text-center">
@@ -292,7 +292,7 @@ export function StudioMediaManager() {
               className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              Back to Website
+              Website par wapas jayein
             </Link>
           </div>
         </form>
@@ -311,19 +311,16 @@ export function StudioMediaManager() {
               className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-1.5"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back to Website
+              Website par wapas jayein
             </Link>
             <h1 className="text-xl sm:text-3xl font-bold tracking-tight">
-              Studio Media Manager
+              Website Photo &amp; Video Manager
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 flex flex-wrap items-center gap-1.5">
-              <span>Add, replace, or delete photos &amp; videos.</span>
+              <span>Nayi photo/video daalein, badlein ya hatayein.</span>
               <span className="inline-flex items-center gap-1 text-primary font-medium">
                 <Sparkles className="w-3.5 h-3.5" />
-                AI auto-captions
-              </span>
-              <span className="text-muted-foreground/70">
-                • {storageMode === "blob" ? "Vercel Blob" : "Local"}
+                Title/Caption AI khud likhega
               </span>
             </p>
           </div>
@@ -336,7 +333,7 @@ export function StudioMediaManager() {
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs sm:text-sm hover:bg-muted disabled:opacity-50"
             >
               <RotateCcw className="w-4 h-4" />
-              Reset Defaults
+              Purana Reset Karein
             </button>
             <button
               type="button"
@@ -344,7 +341,7 @@ export function StudioMediaManager() {
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs sm:text-sm hover:bg-muted"
             >
               <Lock className="w-4 h-4" />
-              Lock
+              Lock Karein
             </button>
           </div>
         </div>
@@ -365,10 +362,19 @@ export function StudioMediaManager() {
         <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
           {(
             [
-              { id: "gallery", label: `Gallery (${manifest?.galleryItems.length ?? 0})` },
-              { id: "hero", label: `Hero (${manifest?.heroImages.length ?? 0})` },
-              { id: "about", label: "About (1)" },
-              { id: "video", label: `Videos (${manifest?.showcaseVideos.length ?? 0})` },
+              {
+                id: "gallery",
+                label: `Kaam ki Photos (${manifest?.galleryItems.length ?? 0})`,
+              },
+              {
+                id: "hero",
+                label: `Sabse Upar Slider (${manifest?.heroImages.length ?? 0})`,
+              },
+              { id: "about", label: "Hamare Baare Mein Photo (1)" },
+              {
+                id: "video",
+                label: `Kaam ke Videos (${manifest?.showcaseVideos.length ?? 0})`,
+              },
             ] as const
           ).map((tab) => (
             <button
@@ -391,6 +397,18 @@ export function StudioMediaManager() {
           ))}
         </div>
 
+        {/* Clear Hinglish Placement Guide */}
+        <div className="p-3 rounded-lg bg-muted/60 border border-border text-xs sm:text-sm text-muted-foreground">
+          {activeTab === "gallery" &&
+            "📍 Ye photos website ke 'Hamara Kaam / Project Gallery' section mein dikhti hain."}
+          {activeTab === "hero" &&
+            "📍 Ye photos website kholte hi sabse upar bade banner slider mein chalti hain."}
+          {activeTab === "about" &&
+            "📍 Ye photo website ke 'Hamare Baare Mein (About Us)' section mein dikhti hai."}
+          {activeTab === "video" &&
+            "📍 Ye videos website ke 'Kaam ke Videos' section mein dikhte hain."}
+        </div>
+
         {/* Simple Add Box (File Upload Only — AI handles titles/captions) */}
         {activeTab !== "about" && (
           <form
@@ -403,7 +421,7 @@ export function StudioMediaManager() {
               ) : (
                 <ImagePlus className="w-5 h-5 text-primary" />
               )}
-              Add New {activeTab === "video" ? "Video" : "Photo"}
+              {activeTab === "video" ? "Naya Video Daalein" : "Nayi Photo Daalein"}
             </h2>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -424,7 +442,11 @@ export function StudioMediaManager() {
                 ) : (
                   <Upload className="w-4 h-4" />
                 )}
-                {busy ? "Uploading..." : `Add ${activeTab === "video" ? "Video" : "Photo"}`}
+                {busy
+                  ? "Upload ho raha hai..."
+                  : activeTab === "video"
+                    ? "Video Upload Karein"
+                    : "Photo Upload Karein"}
               </button>
             </div>
           </form>
@@ -525,7 +547,7 @@ export function StudioMediaManager() {
                         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs sm:text-sm font-medium hover:bg-muted"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
-                        Replace
+                        Badlein
                       </button>
                       <button
                         type="button"
@@ -533,7 +555,7 @@ export function StudioMediaManager() {
                         className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-red-500/30 text-red-500 text-xs sm:text-sm font-medium hover:bg-red-500/10"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                        Delete
+                        Hatayein
                       </button>
                     </div>
                   </div>
@@ -568,7 +590,7 @@ export function StudioMediaManager() {
                         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs sm:text-sm font-medium hover:bg-muted"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
-                        Replace
+                        Badlein
                       </button>
                       <button
                         type="button"
@@ -576,7 +598,7 @@ export function StudioMediaManager() {
                         className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-red-500/30 text-red-500 text-xs sm:text-sm font-medium hover:bg-red-500/10"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                        Delete
+                        Hatayein
                       </button>
                     </div>
                   </div>
@@ -606,7 +628,7 @@ export function StudioMediaManager() {
                     className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-border text-xs sm:text-sm font-medium hover:bg-muted"
                   >
                     <RefreshCw className="w-4 h-4" />
-                    Replace About Photo
+                    Photo Badlein
                   </button>
                 </div>
               </div>
@@ -644,7 +666,7 @@ export function StudioMediaManager() {
                         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs sm:text-sm font-medium hover:bg-muted"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
-                        Replace
+                        Badlein
                       </button>
                       <button
                         type="button"
@@ -652,7 +674,7 @@ export function StudioMediaManager() {
                         className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-red-500/30 text-red-500 text-xs sm:text-sm font-medium hover:bg-red-500/10"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                        Delete
+                        Hatayein
                       </button>
                     </div>
                   </div>
