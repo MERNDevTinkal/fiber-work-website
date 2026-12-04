@@ -31,6 +31,8 @@ export const BUSINESS_CONFIG = {
     noteHinglish:
       "Note: Har project ke liye final material (jaise FRP ya anya decorative architectural composites), finish, aur installation scope discussion ke baad confirm kiya jata hai.",
   },
-  // Set NEXT_PUBLIC_SITE_URL in environment variables once a live domain is connected
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "",
+  // Set NEXT_PUBLIC_SITE_URL in environment variables to override the default live domain
+  siteUrl:
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+    "https://abhifiberart.vercel.app",
 } as const;

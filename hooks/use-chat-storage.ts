@@ -158,7 +158,7 @@ export function useChatStorage() {
     []
   );
 
-  const clearConversation = useCallback((lang: "en" | "hinglish" = "en") => {
+  const clearConversation = useCallback((lang: "en" | "hinglish" = "hinglish") => {
     const welcome = createWelcomeMessage(lang);
     return writeChatStorage([welcome], "");
   }, []);

@@ -19,9 +19,9 @@ const manrope = Manrope({
 });
 
 const PAGE_TITLE =
-  "Abhi Creation Fiber Work | Architectural Fiber Work for Banquet & Marriage Halls";
+  "Abhi Creation Fiber Work (Abhi Fiber Works) | Sheikhpura, Bihar | Banquet & Marriage Hall Fiber Work";
 const PAGE_DESCRIPTION =
-  "Abhi Creation Fiber Work provides architectural fiber and decorative work for banquet halls and marriage halls. Custom domes, arches, pillars, entrances and decorative designs. Based in Sheikhpura, Bihar, serving projects across India.";
+  "Abhi Creation Fiber Work (Abhi Fiber Works / Abhimanyu Fiber Work) in Sheikhpura, Bihar — leading Bihar fiber works for banquet halls, marriage halls, decorative domes, arches, pillars, chhatris, and FRP architectural elevation across Bihar and India.";
 
 export const metadata: Metadata = {
   ...(BUSINESS_CONFIG.siteUrl
@@ -35,6 +35,21 @@ export const metadata: Metadata = {
   title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
   keywords: [
+    "Abhi Creation Fiber Work",
+    "Abhi Fiber Works",
+    "Abhi Fiber Work",
+    "Abhi Fiber Art",
+    "Abhimanyu Fiber Work",
+    "Abhimanu Fiber Work",
+    "Abhimanyu Chaurasiya Fiber Work",
+    "Bihar Fiber Works",
+    "Fiber Work in Bihar",
+    "Abhi Fiber Works in Bihar",
+    "Fiber Work in Sheikhpura",
+    "Abhi Fiber Works in Sheikhpura",
+    "Abhimanyu Fiber Work in Sheikhpura",
+    "Sekhpura Fiber Work",
+    "Sheikhpura Bihar",
     "Fiber Work in India",
     "Architectural Fiber Work",
     "FRP Decorative Work",
@@ -44,9 +59,17 @@ export const metadata: Metadata = {
     "Decorative Fiber Domes",
     "Decorative Pillars",
     "Architectural Entrance Design",
-    "Abhi Creation Fiber Work",
-    "Sheikhpura Bihar",
   ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
     type: "website",
     title: PAGE_TITLE,
@@ -76,9 +99,17 @@ export default function RootLayout({
 }>) {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
+    "@type": ["LocalBusiness", "ProfessionalService"],
     name: BUSINESS_CONFIG.businessName,
+    alternateName: [
+      "Abhi Fiber Works",
+      "Abhimanyu Fiber Work",
+      "Abhimanu Fiber Work",
+      "Abhi Fiber Art",
+      "Bihar Fiber Works",
+    ],
     description: PAGE_DESCRIPTION,
+    image: `${BUSINESS_CONFIG.siteUrl}/assets/images/venue-facade-wide-01.webp`,
     telephone: BUSINESS_CONFIG.phoneRaw,
     founder: {
       "@type": "Person",
@@ -90,10 +121,28 @@ export default function RootLayout({
       addressRegion: BUSINESS_CONFIG.location.state,
       addressCountry: "IN",
     },
-    areaServed: {
-      "@type": "Country",
-      name: "India",
-    },
+    areaServed: [
+      {
+        "@type": "City",
+        name: "Sheikhpura",
+      },
+      {
+        "@type": "State",
+        name: "Bihar",
+      },
+      {
+        "@type": "Country",
+        name: "India",
+      },
+    ],
+    knowsAbout: [
+      "Architectural Fiber Work",
+      "FRP Decorative Work",
+      "Banquet Hall Elevation",
+      "Marriage Hall Decoration",
+      "Decorative Domes and Chhatris",
+      "Decorative Pillars and Arches",
+    ],
     sameAs: [BUSINESS_CONFIG.facebookHref, BUSINESS_CONFIG.instagramHref],
     ...(BUSINESS_CONFIG.siteUrl ? { url: BUSINESS_CONFIG.siteUrl } : {}),
   };

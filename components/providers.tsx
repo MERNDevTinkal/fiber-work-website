@@ -15,9 +15,9 @@ interface LanguageContextValue {
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
-  language: "en",
+  language: "hinglish",
   setLanguage: () => {},
-  t: TRANSLATIONS.en,
+  t: TRANSLATIONS.hinglish,
 });
 
 export function useLanguage(): LanguageContextValue {
@@ -42,11 +42,11 @@ function getLanguageSnapshot(): Language {
   } catch {
     // Ignore storage access errors in restricted browsing modes
   }
-  return "en";
+  return "hinglish";
 }
 
 function getServerLanguageSnapshot(): Language {
-  return "en";
+  return "hinglish";
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {

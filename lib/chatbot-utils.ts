@@ -46,17 +46,17 @@ export const QUICK_SUGGESTIONS_HINGLISH: string[] = [
 
 export const QUICK_SUGGESTIONS = QUICK_SUGGESTIONS_EN;
 
-export function getWelcomeMessageContent(lang: "en" | "hinglish" = "en"): string {
+export function getWelcomeMessageContent(lang: "en" | "hinglish" = "hinglish"): string {
   return lang === "hinglish"
     ? WELCOME_MESSAGE_CONTENT_HINGLISH
     : WELCOME_MESSAGE_CONTENT_EN;
 }
 
-export function getQuickSuggestions(lang: "en" | "hinglish" = "en"): string[] {
+export function getQuickSuggestions(lang: "en" | "hinglish" = "hinglish"): string[] {
   return lang === "hinglish" ? QUICK_SUGGESTIONS_HINGLISH : QUICK_SUGGESTIONS_EN;
 }
 
-export function createWelcomeMessage(lang: "en" | "hinglish" = "en"): ChatMessage {
+export function createWelcomeMessage(lang: "en" | "hinglish" = "hinglish"): ChatMessage {
   return {
     id: "welcome-message",
     role: "assistant",
