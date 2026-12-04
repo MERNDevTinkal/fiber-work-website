@@ -6,10 +6,12 @@ import {
   ArrowLeft,
   ImagePlus,
   Loader2,
+  Lock,
   RefreshCw,
   RotateCcw,
   Sparkles,
   Trash2,
+  Unlock,
   Upload,
   Video,
   X,
@@ -19,6 +21,11 @@ import type { MediaManifest } from "@/lib/media-store";
 type SectionTab = "gallery" | "hero" | "about" | "video";
 
 export function StudioMediaManager() {
+  const [authorized, setAuthorized] = useState<boolean | null>(null);
+  const [accessCode, setAccessCode] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
   const [manifest, setManifest] = useState<MediaManifest | null>(null);
   const [storageMode, setStorageMode] = useState<"blob" | "local">("local");
   const [activeTab, setActiveTab] = useState<SectionTab>("gallery");
@@ -62,8 +69,56 @@ export function StudioMediaManager() {
   }
 
   useEffect(() => {
-    loadMedia();
+    async function init() {
+      try {
+        const res = await fetch("/api/studio-auth", { cache: "no-store" });
+        const data = (await res.json()) as { authorized?: boolean };
+        if (data.authorized) {
+          setAuthorized(true);
+          await loadMedia();
+        } else {
+          setAuthorized(false);
+          setLoading(false);
+        }
+      } catch {
+        setAuthorized(false);
+        setLoading(false);
+      }
+    }
+    init();
   }, []);
+
+  async function handleUnlock(e: React.FormEvent) {
+    e.preventDefault();
+    if (!accessCode.trim()) return;
+    setAuthBusy(true);
+    setAuthError(null);
+    try {
+      const res = await fetch("/api/studio-auth", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code: accessCode.trim() }),
+      });
+      if (!res.ok) {
+        setAuthError("Wrong access code. Please try again.");
+        setAuthBusy(false);
+        return;
+      }
+      setAuthorized(true);
+      setAccessCode("");
+      await loadMedia();
+    } catch {
+      setAuthError("Unable to verify code. Please try again.");
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleLock() {
+    await fetch("/api/studio-auth", { method: "DELETE" });
+    setAuthorized(false);
+    setManifest(null);
+  }
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
@@ -177,6 +232,74 @@ export function StudioMediaManager() {
     }
   }
 
+  if (authorized === null) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
+        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (!authorized) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
+        <form
+          onSubmit={handleUnlock}
+          className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 space-y-5 shadow-lg"
+        >
+          <div className="space-y-1.5 text-center">
+            <div className="mx-auto w-11 h-11 rounded-full bg-primary/15 text-primary flex items-center justify-center mb-2">
+              <Lock className="w-5 h-5" />
+            </div>
+            <h1 className="text-xl font-bold">Studio Media Access</h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Enter access code to manage photos &amp; videos.
+            </p>
+          </div>
+
+          {authError && (
+            <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs text-center">
+              {authError}
+            </div>
+          )}
+
+          <input
+            type="password"
+            inputMode="numeric"
+            autoFocus
+            value={accessCode}
+            onChange={(e) => setAccessCode(e.target.value)}
+            placeholder="Enter access code"
+            className="w-full px-4 py-3 rounded-xl border border-border bg-background text-center text-lg tracking-[0.35em] font-semibold focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+
+          <button
+            type="submit"
+            disabled={authBusy || !accessCode.trim()}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
+          >
+            {authBusy ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Unlock className="w-4 h-4" />
+            )}
+            {authBusy ? "Verifying..." : "Unlock Studio"}
+          </button>
+
+          <div className="text-center">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to Website
+            </Link>
+          </div>
+        </form>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground px-3 py-4 sm:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto space-y-5">
@@ -205,15 +328,25 @@ export function StudioMediaManager() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleReset}
-            disabled={busy}
-            className="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-border text-xs sm:text-sm hover:bg-muted disabled:opacity-50"
-          >
-            <RotateCcw className="w-4 h-4" />
-            Reset Defaults
-          </button>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={handleReset}
+              disabled={busy}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs sm:text-sm hover:bg-muted disabled:opacity-50"
+            >
+              <RotateCcw className="w-4 h-4" />
+              Reset Defaults
+            </button>
+            <button
+              type="button"
+              onClick={handleLock}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs sm:text-sm hover:bg-muted"
+            >
+              <Lock className="w-4 h-4" />
+              Lock
+            </button>
+          </div>
         </div>
 
         {/* Alerts */}

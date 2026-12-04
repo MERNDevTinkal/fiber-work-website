@@ -8,6 +8,7 @@ import {
   uploadMediaFile,
 } from "@/lib/media-store";
 import { generateMediaMetadata } from "@/lib/media-ai";
+import { isStudioAuthorized } from "@/lib/studio-auth";
 
 export async function GET() {
   try {
@@ -27,6 +28,9 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    if (!(await isStudioAuthorized())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const contentType = req.headers.get("content-type") || "";
 
     if (contentType.includes("application/json")) {
@@ -213,6 +217,9 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    if (!(await isStudioAuthorized())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const body = (await req.json()) as {
       section?: string;
       id?: string;
