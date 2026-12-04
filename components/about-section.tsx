@@ -8,7 +8,11 @@ import { BUSINESS_CONFIG } from "@/lib/business-config";
 import { ABOUT_IMAGE } from "@/lib/site-content";
 import { useLanguage } from "./providers";
 
-export function AboutSection() {
+export function AboutSection({
+  image: aboutImage = ABOUT_IMAGE,
+}: {
+  image?: typeof ABOUT_IMAGE;
+}) {
   const { language, t } = useLanguage();
 
   return (

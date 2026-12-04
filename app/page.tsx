@@ -10,17 +10,21 @@ import { ContactSection } from "@/components/contact-section";
 import { SiteFooter } from "@/components/site-footer";
 import { MobileContactBar } from "@/components/mobile-contact-bar";
 import { ChatbotWidget } from "@/components/chatbot/chatbot-widget";
+import { getMediaManifest } from "@/lib/media-store";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const manifest = await getMediaManifest();
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="flex-1">
-        <HeroSection />
-        <AboutSection />
+        <HeroSection images={manifest.heroImages} />
+        <AboutSection image={manifest.aboutImage} />
         <ServicesSection />
-        <ProjectGallery />
-        <VideoShowcase />
+        <ProjectGallery items={manifest.galleryItems} />
+        <VideoShowcase videos={manifest.showcaseVideos} />
         <ProcessSection />
         <FaqSection />
         <ContactSection />

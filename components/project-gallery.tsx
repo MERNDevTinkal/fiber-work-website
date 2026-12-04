@@ -16,7 +16,11 @@ const CATEGORY_ORDER: GalleryCategory[] = [
   "workshop",
 ];
 
-export function ProjectGallery() {
+export function ProjectGallery({
+  items: galleryItems = GALLERY_ITEMS,
+}: {
+  items?: typeof GALLERY_ITEMS;
+}) {
   const { language, t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState<GalleryCategory>("all");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);

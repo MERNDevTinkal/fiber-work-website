@@ -5,7 +5,11 @@ import { Film } from "lucide-react";
 import { VIDEOS } from "@/lib/site-content";
 import { useLanguage } from "./providers";
 
-export function VideoShowcase() {
+export function VideoShowcase({
+  videos: showcaseVideos = SHOWCASE_VIDEOS,
+}: {
+  videos?: typeof SHOWCASE_VIDEOS;
+}) {
   const { language, t } = useLanguage();
 
   return (
