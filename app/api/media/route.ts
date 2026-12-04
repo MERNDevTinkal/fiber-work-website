@@ -7,6 +7,7 @@ import {
   saveMediaManifest,
   uploadMediaFile,
 } from "@/lib/media-store";
+import { generateMediaMetadata } from "@/lib/media-ai";
 
 export async function GET() {
   try {
@@ -56,11 +57,28 @@ export async function POST(req: Request) {
 
     const manifest = await getMediaManifest();
     let mediaUrl = urlInput;
+    const filenameForAi = file?.name || urlInput.split("/").pop() || "fiber-work";
 
     if (file && file.size > 0) {
       const folder = section === "video" ? "videos" : "images";
       mediaUrl = await uploadMediaFile(file, folder);
     }
+
+    const needsAiMeta =
+      !captionEn || !captionHinglish || (section === "video" && (!titleEn || !titleHinglish));
+    const aiMeta = needsAiMeta
+      ? await generateMediaMetadata({ section, filename: filenameForAi })
+      : null;
+
+    const finalCaptionEn = captionEn || aiMeta?.captionEn || "Architectural Fiber Work";
+    const finalCaptionHinglish =
+      captionHinglish || aiMeta?.captionHinglish || finalCaptionEn;
+    const finalAltEn = captionEn || aiMeta?.altEn || finalCaptionEn;
+    const finalAltHinglish =
+      captionHinglish || aiMeta?.altHinglish || finalCaptionHinglish;
+    const finalTitleEn = titleEn || aiMeta?.titleEn || "Work Showcase";
+    const finalTitleHinglish =
+      titleHinglish || aiMeta?.titleHinglish || finalTitleEn;
 
     if (section === "hero") {
       if (action === "replace") {
@@ -75,8 +93,8 @@ export async function POST(req: Request) {
         manifest.heroImages[idx] = {
           ...existing,
           src: mediaUrl || existing.src,
-          altEn: captionEn || existing.altEn,
-          altHinglish: captionHinglish || captionEn || existing.altHinglish,
+          altEn: captionEn || aiMeta?.altEn || existing.altEn,
+          altHinglish: captionHinglish || aiMeta?.altHinglish || existing.altHinglish,
         };
       } else {
         if (!mediaUrl) {
@@ -86,8 +104,8 @@ export async function POST(req: Request) {
           src: mediaUrl,
           width: 1600,
           height: 719,
-          altEn: captionEn || "Architectural fiber work showcase",
-          altHinglish: captionHinglish || captionEn || "Architectural fiber work showcase",
+          altEn: finalAltEn,
+          altHinglish: finalAltHinglish,
         });
       }
     } else if (section === "about") {
@@ -97,8 +115,9 @@ export async function POST(req: Request) {
       manifest.aboutImage = {
         ...manifest.aboutImage,
         src: mediaUrl || manifest.aboutImage.src,
-        altEn: captionEn || manifest.aboutImage.altEn,
-        altHinglish: captionHinglish || captionEn || manifest.aboutImage.altHinglish,
+        altEn: captionEn || aiMeta?.altEn || manifest.aboutImage.altEn,
+        altHinglish:
+          captionHinglish || aiMeta?.altHinglish || manifest.aboutImage.altHinglish,
       };
     } else if (section === "gallery") {
       if (action === "replace") {
@@ -113,10 +132,12 @@ export async function POST(req: Request) {
         manifest.galleryItems[idx] = {
           ...existing,
           src: mediaUrl || existing.src,
-          captionEn: captionEn || existing.captionEn,
-          captionHinglish: captionHinglish || captionEn || existing.captionHinglish,
-          altEn: captionEn || existing.altEn,
-          altHinglish: captionHinglish || captionEn || existing.altHinglish,
+          captionEn: captionEn || aiMeta?.captionEn || existing.captionEn,
+          captionHinglish:
+            captionHinglish || aiMeta?.captionHinglish || existing.captionHinglish,
+          altEn: captionEn || aiMeta?.altEn || existing.altEn,
+          altHinglish:
+            captionHinglish || aiMeta?.altHinglish || existing.altHinglish,
         };
       } else {
         if (!mediaUrl) {
@@ -129,11 +150,10 @@ export async function POST(req: Request) {
           height: 900,
           category: "facades",
           aspectClass: "aspect-[4/3]",
-          captionEn: captionEn || "Architectural Fiber Work",
-          captionHinglish: captionHinglish || captionEn || "Architectural Fiber Work",
-          altEn: captionEn || "Architectural Fiber Work by Abhi Creation",
-          altHinglish:
-            captionHinglish || captionEn || "Abhi Creation dwara Architectural Fiber Work",
+          captionEn: finalCaptionEn,
+          captionHinglish: finalCaptionHinglish,
+          altEn: finalAltEn,
+          altHinglish: finalAltHinglish,
         });
       }
     } else if (section === "video") {
@@ -149,10 +169,12 @@ export async function POST(req: Request) {
         manifest.showcaseVideos[idx] = {
           ...existing,
           src: mediaUrl || existing.src,
-          titleEn: titleEn || existing.titleEn,
-          titleHinglish: titleHinglish || titleEn || existing.titleHinglish,
-          captionEn: captionEn || existing.captionEn,
-          captionHinglish: captionHinglish || captionEn || existing.captionHinglish,
+          titleEn: titleEn || aiMeta?.titleEn || existing.titleEn,
+          titleHinglish:
+            titleHinglish || aiMeta?.titleHinglish || existing.titleHinglish,
+          captionEn: captionEn || aiMeta?.captionEn || existing.captionEn,
+          captionHinglish:
+            captionHinglish || aiMeta?.captionHinglish || existing.captionHinglish,
           orientation,
         };
       } else {
@@ -164,11 +186,10 @@ export async function POST(req: Request) {
           src: mediaUrl,
           poster: "",
           orientation,
-          titleEn: titleEn || "Work Demo",
-          titleHinglish: titleHinglish || titleEn || "Kaam ka Demo",
-          captionEn: captionEn || "Site and decorative fiber work showcase",
-          captionHinglish:
-            captionHinglish || captionEn || "Site aur decorative fiber work showcase",
+          titleEn: finalTitleEn,
+          titleHinglish: finalTitleHinglish,
+          captionEn: finalCaptionEn,
+          captionHinglish: finalCaptionHinglish,
         });
       }
     } else {

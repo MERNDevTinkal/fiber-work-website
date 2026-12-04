@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -8,9 +8,11 @@ import {
   Loader2,
   RefreshCw,
   RotateCcw,
+  Sparkles,
   Trash2,
   Upload,
   Video,
+  X,
 } from "lucide-react";
 import type { MediaManifest } from "@/lib/media-store";
 
@@ -25,14 +27,9 @@ export function StudioMediaManager() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Add form state
+  // Add file state
   const [addFile, setAddFile] = useState<File | null>(null);
-  const [addUrl, setAddUrl] = useState("");
-  const [addCaptionEn, setAddCaptionEn] = useState("");
-  const [addCaptionHinglish, setAddCaptionHinglish] = useState("");
-  const [addTitleEn, setAddTitleEn] = useState("");
-  const [addTitleHinglish, setAddTitleHinglish] = useState("");
-  const [addAspect, setAddAspect] = useState<"portrait" | "landscape">("landscape");
+  const addInputRef = useRef<HTMLInputElement>(null);
 
   // Replace target state
   const [replaceTarget, setReplaceTarget] = useState<{
@@ -41,11 +38,7 @@ export function StudioMediaManager() {
     label: string;
   } | null>(null);
   const [replaceFile, setReplaceFile] = useState<File | null>(null);
-  const [replaceUrl, setReplaceUrl] = useState("");
-  const [replaceCaptionEn, setReplaceCaptionEn] = useState("");
-  const [replaceCaptionHinglish, setReplaceCaptionHinglish] = useState("");
-  const [replaceTitleEn, setReplaceTitleEn] = useState("");
-  const [replaceTitleHinglish, setReplaceTitleHinglish] = useState("");
+  const replaceInputRef = useRef<HTMLInputElement>(null);
 
   async function loadMedia() {
     setLoading(true);
@@ -74,10 +67,15 @@ export function StudioMediaManager() {
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
-    if (!addFile && !addUrl.trim()) {
-      setErrorMsg("Please choose a file or enter a media URL.");
+    if (!addFile) {
+      setErrorMsg(
+        activeTab === "video"
+          ? "Please select a video file first."
+          : "Please select an image file first."
+      );
       return;
     }
+
     setBusy(true);
     setErrorMsg(null);
     setStatusMsg(null);
@@ -85,30 +83,18 @@ export function StudioMediaManager() {
       const fd = new FormData();
       fd.append("action", "add");
       fd.append("section", activeTab);
-      if (addFile) fd.append("file", addFile);
-      if (addUrl.trim()) fd.append("url", addUrl.trim());
-      if (addCaptionEn.trim()) fd.append("captionEn", addCaptionEn.trim());
-      if (addCaptionHinglish.trim())
-        fd.append("captionHinglish", addCaptionHinglish.trim());
-      if (addTitleEn.trim()) fd.append("titleEn", addTitleEn.trim());
-      if (addTitleHinglish.trim())
-        fd.append("titleHinglish", addTitleHinglish.trim());
-      fd.append("aspect", addAspect);
+      fd.append("file", addFile);
 
       const res = await fetch("/api/media", { method: "POST", body: fd });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to add media");
+      if (!res.ok) throw new Error(data.error || "Failed to upload");
 
       setManifest(data);
       setAddFile(null);
-      setAddUrl("");
-      setAddCaptionEn("");
-      setAddCaptionHinglish("");
-      setAddTitleEn("");
-      setAddTitleHinglish("");
-      setStatusMsg("Added successfully! Website updated.");
+      if (addInputRef.current) addInputRef.current.value = "";
+      setStatusMsg("Uploaded! AI generated title & captions automatically.");
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to add");
+      setErrorMsg(err instanceof Error ? err.message : "Failed to upload");
     } finally {
       setBusy(false);
     }
@@ -116,7 +102,11 @@ export function StudioMediaManager() {
 
   async function handleReplace(e: React.FormEvent) {
     e.preventDefault();
-    if (!replaceTarget) return;
+    if (!replaceTarget || !replaceFile) {
+      setErrorMsg("Please select a new file to replace.");
+      return;
+    }
+
     setBusy(true);
     setErrorMsg(null);
     setStatusMsg(null);
@@ -125,25 +115,17 @@ export function StudioMediaManager() {
       fd.append("action", "replace");
       fd.append("section", replaceTarget.section);
       fd.append("id", replaceTarget.id);
-      if (replaceFile) fd.append("file", replaceFile);
-      if (replaceUrl.trim()) fd.append("url", replaceUrl.trim());
-      if (replaceCaptionEn.trim())
-        fd.append("captionEn", replaceCaptionEn.trim());
-      if (replaceCaptionHinglish.trim())
-        fd.append("captionHinglish", replaceCaptionHinglish.trim());
-      if (replaceTitleEn.trim()) fd.append("titleEn", replaceTitleEn.trim());
-      if (replaceTitleHinglish.trim())
-        fd.append("titleHinglish", replaceTitleHinglish.trim());
+      fd.append("file", replaceFile);
 
       const res = await fetch("/api/media", { method: "POST", body: fd });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to replace media");
+      if (!res.ok) throw new Error(data.error || "Failed to replace");
 
       setManifest(data);
       setReplaceTarget(null);
       setReplaceFile(null);
-      setReplaceUrl("");
-      setStatusMsg("Replaced successfully! Website updated.");
+      if (replaceInputRef.current) replaceInputRef.current.value = "";
+      setStatusMsg("Replaced! Website updated with AI captions.");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to replace");
     } finally {
@@ -196,38 +178,45 @@ export function StudioMediaManager() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 sm:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-          <div>
+    <div className="min-h-screen bg-background text-foreground px-3 py-4 sm:p-6 lg:p-8">
+      <div className="max-w-6xl mx-auto space-y-5">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border pb-4">
+          <div className="min-w-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-2"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-1.5"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Website
             </Link>
-            <h1 className="text-2xl sm:text-3xl font-bold">
+            <h1 className="text-xl sm:text-3xl font-bold tracking-tight">
               Studio Media Manager
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Add, delete, or replace website photos &amp; videos. Storage mode:{" "}
-              <span className="font-medium text-foreground">
-                {storageMode === "blob" ? "Vercel Blob (Live)" : "Local Filesystem"}
+            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 flex flex-wrap items-center gap-1.5">
+              <span>Add, replace, or delete photos &amp; videos.</span>
+              <span className="inline-flex items-center gap-1 text-primary font-medium">
+                <Sparkles className="w-3.5 h-3.5" />
+                AI auto-captions
+              </span>
+              <span className="text-muted-foreground/70">
+                • {storageMode === "blob" ? "Vercel Blob" : "Local"}
               </span>
             </p>
           </div>
+
           <button
             type="button"
             onClick={handleReset}
             disabled={busy}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm hover:bg-muted disabled:opacity-50"
+            className="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-border text-xs sm:text-sm hover:bg-muted disabled:opacity-50"
           >
             <RotateCcw className="w-4 h-4" />
             Reset Defaults
           </button>
         </div>
 
+        {/* Alerts */}
         {statusMsg && (
           <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-sm">
             {statusMsg}
@@ -239,13 +228,13 @@ export function StudioMediaManager() {
           </div>
         )}
 
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-2">
+        {/* Responsive Scrollable Tabs */}
+        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
           {(
             [
               { id: "gallery", label: `Gallery (${manifest?.galleryItems.length ?? 0})` },
-              { id: "hero", label: `Hero Slider (${manifest?.heroImages.length ?? 0})` },
-              { id: "about", label: "About Photo (1)" },
+              { id: "hero", label: `Hero (${manifest?.heroImages.length ?? 0})` },
+              { id: "about", label: "About (1)" },
               { id: "video", label: `Videos (${manifest?.showcaseVideos.length ?? 0})` },
             ] as const
           ).map((tab) => (
@@ -255,8 +244,10 @@ export function StudioMediaManager() {
               onClick={() => {
                 setActiveTab(tab.id);
                 setReplaceTarget(null);
+                setAddFile(null);
+                if (addInputRef.current) addInputRef.current.value = "";
               }}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                 activeTab === tab.id
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground hover:text-foreground"
@@ -267,189 +258,108 @@ export function StudioMediaManager() {
           ))}
         </div>
 
-        {/* Add Form (not shown for single About photo) */}
+        {/* Simple Add Box (File Upload Only — AI handles titles/captions) */}
         {activeTab !== "about" && (
           <form
             onSubmit={handleAdd}
-            className="p-5 rounded-xl border border-border bg-card space-y-4"
+            className="p-4 sm:p-5 rounded-xl border border-border bg-card space-y-3"
           >
-            <h2 className="text-lg font-semibold flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-semibold flex items-center gap-2">
               {activeTab === "video" ? (
-                <Video className="w-5 h-5" />
+                <Video className="w-5 h-5 text-primary" />
               ) : (
-                <ImagePlus className="w-5 h-5" />
+                <ImagePlus className="w-5 h-5 text-primary" />
               )}
               Add New {activeTab === "video" ? "Video" : "Photo"}
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium mb-1">
-                  Upload File ({activeTab === "video" ? "MP4 / WebM" : "JPG / PNG / WebP"})
-                </label>
-                <input
-                  type="file"
-                  accept={activeTab === "video" ? "video/*" : "image/*"}
-                  onChange={(e) => setAddFile(e.target.files?.[0] || null)}
-                  className="w-full text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-primary file:text-primary-foreground"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium mb-1">
-                  Or Paste Media URL
-                </label>
-                <input
-                  type="text"
-                  value={addUrl}
-                  onChange={(e) => setAddUrl(e.target.value)}
-                  placeholder="https://... or /assets/..."
-                  className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
-                />
-              </div>
-              {activeTab === "video" && (
-                <>
-                  <input
-                    type="text"
-                    value={addTitleEn}
-                    onChange={(e) => setAddTitleEn(e.target.value)}
-                    placeholder="Video Title (English)"
-                    className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
-                  />
-                  <input
-                    type="text"
-                    value={addTitleHinglish}
-                    onChange={(e) => setAddTitleHinglish(e.target.value)}
-                    placeholder="Video Title (Hinglish)"
-                    className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
-                  />
-                </>
-              )}
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <input
-                type="text"
-                value={addCaptionEn}
-                onChange={(e) => setAddCaptionEn(e.target.value)}
-                placeholder="Caption / Alt (English)"
-                className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
+                ref={addInputRef}
+                type="file"
+                accept={activeTab === "video" ? "video/*" : "image/*"}
+                onChange={(e) => setAddFile(e.target.files?.[0] || null)}
+                className="w-full text-xs sm:text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary/15 file:text-primary file:font-medium hover:file:bg-primary/25 cursor-pointer"
               />
-              <input
-                type="text"
-                value={addCaptionHinglish}
-                onChange={(e) => setAddCaptionHinglish(e.target.value)}
-                placeholder="Caption / Alt (Hinglish)"
-                className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
-              />
-              {activeTab === "video" && (
-                <select
-                  value={addAspect}
-                  onChange={(e) =>
-                    setAddAspect(
-                      e.target.value === "portrait" ? "portrait" : "landscape"
-                    )
-                  }
-                  className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
-                >
-                  <option value="landscape">Landscape (Wide)</option>
-                  <option value="portrait">Portrait (Vertical)</option>
-                </select>
-              )}
+              <button
+                type="submit"
+                disabled={busy || !addFile}
+                className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
+              >
+                {busy ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Upload className="w-4 h-4" />
+                )}
+                {busy ? "Uploading..." : `Add ${activeTab === "video" ? "Video" : "Photo"}`}
+              </button>
             </div>
-            <button
-              type="submit"
-              disabled={busy}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
-            >
-              {busy ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Upload className="w-4 h-4" />
-              )}
-              Add to {activeTab}
-            </button>
           </form>
         )}
 
-        {/* Replace Modal/Panel */}
+        {/* Replace Modal / Panel */}
         {replaceTarget && (
-          <form
-            onSubmit={handleReplace}
-            className="p-5 rounded-xl border-2 border-primary bg-card space-y-4"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold">
-                Replace: {replaceTarget.label}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setReplaceTarget(null)}
-                className="text-sm text-muted-foreground hover:text-foreground"
-              >
-                Cancel
-              </button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <form
+              onSubmit={handleReplace}
+              className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-border bg-card p-5 space-y-4 shadow-xl"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-semibold text-base truncate">
+                  Replace: {replaceTarget.label}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReplaceTarget(null);
+                    setReplaceFile(null);
+                  }}
+                  className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted"
+                  aria-label="Close"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
               <input
+                ref={replaceInputRef}
                 type="file"
                 accept={replaceTarget.section === "video" ? "video/*" : "image/*"}
                 onChange={(e) => setReplaceFile(e.target.files?.[0] || null)}
-                className="w-full text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-primary file:text-primary-foreground"
+                className="w-full text-xs sm:text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary/15 file:text-primary file:font-medium cursor-pointer"
               />
-              <input
-                type="text"
-                value={replaceUrl}
-                onChange={(e) => setReplaceUrl(e.target.value)}
-                placeholder="Or paste new URL (leave empty to keep existing)"
-                className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
-              />
-              {replaceTarget.section === "video" && (
-                <>
-                  <input
-                    type="text"
-                    value={replaceTitleEn}
-                    onChange={(e) => setReplaceTitleEn(e.target.value)}
-                    placeholder="New Title (English)"
-                    className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
-                  />
-                  <input
-                    type="text"
-                    value={replaceTitleHinglish}
-                    onChange={(e) => setReplaceTitleHinglish(e.target.value)}
-                    placeholder="New Title (Hinglish)"
-                    className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
-                  />
-                </>
-              )}
-              <input
-                type="text"
-                value={replaceCaptionEn}
-                onChange={(e) => setReplaceCaptionEn(e.target.value)}
-                placeholder="New Caption (English)"
-                className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
-              />
-              <input
-                type="text"
-                value={replaceCaptionHinglish}
-                onChange={(e) => setReplaceCaptionHinglish(e.target.value)}
-                placeholder="New Caption (Hinglish)"
-                className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={busy}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
-            >
-              {busy ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <RefreshCw className="w-4 h-4" />
-              )}
-              Save Replacement
-            </button>
-          </form>
+
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReplaceTarget(null);
+                    setReplaceFile(null);
+                  }}
+                  className="flex-1 px-4 py-2.5 rounded-lg border border-border text-sm font-medium hover:bg-muted"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={busy || !replaceFile}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50"
+                >
+                  {busy ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-4 h-4" />
+                  )}
+                  {busy ? "Saving..." : "Replace"}
+                </button>
+              </div>
+            </form>
+          </div>
         )}
 
-        {/* List */}
+        {/* Media Grid */}
         {loading ? (
-          <div className="py-12 text-center text-muted-foreground">
+          <div className="py-12 text-center text-muted-foreground text-sm">
             Loading media...
           </div>
         ) : !manifest ? null : (
@@ -463,30 +373,23 @@ export function StudioMediaManager() {
                   <img
                     src={item.src}
                     alt={item.altEn}
-                    className="w-full h-48 object-cover"
+                    className="w-full h-48 sm:h-52 object-cover"
                   />
                   <div className="p-3 flex-1 flex flex-col justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-medium line-clamp-1">
-                        {item.captionHinglish}
-                      </p>
-                      <p className="text-xs text-muted-foreground line-clamp-1">
-                        {item.captionEn}
-                      </p>
-                    </div>
+                    <p className="text-sm font-medium line-clamp-2">
+                      {item.captionHinglish}
+                    </p>
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={() =>
                           setReplaceTarget({
                             section: "gallery",
                             id: item.id,
-                            label: item.captionEn,
-                          });
-                          setReplaceCaptionEn(item.captionEn);
-                          setReplaceCaptionHinglish(item.captionHinglish);
-                        }}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs hover:bg-muted"
+                            label: item.captionHinglish,
+                          })
+                        }
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs sm:text-sm font-medium hover:bg-muted"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         Replace
@@ -494,7 +397,7 @@ export function StudioMediaManager() {
                       <button
                         type="button"
                         onClick={() => handleDelete("gallery", item.id)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/30 text-red-500 text-xs hover:bg-red-500/10"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-red-500/30 text-red-500 text-xs sm:text-sm font-medium hover:bg-red-500/10"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Delete
@@ -513,25 +416,23 @@ export function StudioMediaManager() {
                   <img
                     src={item.src}
                     alt={item.altEn}
-                    className="w-full h-48 object-cover"
+                    className="w-full h-48 sm:h-52 object-cover"
                   />
                   <div className="p-3 flex-1 flex flex-col justify-between gap-3">
-                    <p className="text-xs text-muted-foreground line-clamp-2">
+                    <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">
                       {item.altHinglish}
                     </p>
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={() =>
                           setReplaceTarget({
                             section: "hero",
                             id: String(idx),
                             label: `Hero Slide #${idx + 1}`,
-                          });
-                          setReplaceCaptionEn(item.altEn);
-                          setReplaceCaptionHinglish(item.altHinglish);
-                        }}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs hover:bg-muted"
+                          })
+                        }
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs sm:text-sm font-medium hover:bg-muted"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         Replace
@@ -539,7 +440,7 @@ export function StudioMediaManager() {
                       <button
                         type="button"
                         onClick={() => handleDelete("hero", String(idx))}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/30 text-red-500 text-xs hover:bg-red-500/10"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-red-500/30 text-red-500 text-xs sm:text-sm font-medium hover:bg-red-500/10"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Delete
@@ -557,23 +458,21 @@ export function StudioMediaManager() {
                   className="w-full h-56 object-cover"
                 />
                 <div className="p-3 space-y-3">
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     {manifest.aboutImage.altHinglish}
                   </p>
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={() =>
                       setReplaceTarget({
                         section: "about",
                         id: "about",
                         label: "About Section Photo",
-                      });
-                      setReplaceCaptionEn(manifest.aboutImage.altEn);
-                      setReplaceCaptionHinglish(manifest.aboutImage.altHinglish);
-                    }}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs hover:bg-muted"
+                      })
+                    }
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-border text-xs sm:text-sm font-medium hover:bg-muted"
                   >
-                    <RefreshCw className="w-3.5 h-3.5" />
+                    <RefreshCw className="w-4 h-4" />
                     Replace About Photo
                   </button>
                 </div>
@@ -589,7 +488,8 @@ export function StudioMediaManager() {
                   <video
                     src={vid.src}
                     controls
-                    className="w-full h-48 object-cover bg-black"
+                    playsInline
+                    className="w-full h-48 sm:h-52 object-cover bg-black"
                   />
                   <div className="p-3 flex-1 flex flex-col justify-between gap-3">
                     <div>
@@ -601,18 +501,14 @@ export function StudioMediaManager() {
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={() =>
                           setReplaceTarget({
                             section: "video",
                             id: vid.id,
-                            label: vid.titleEn,
-                          });
-                          setReplaceTitleEn(vid.titleEn);
-                          setReplaceTitleHinglish(vid.titleHinglish);
-                          setReplaceCaptionEn(vid.captionEn);
-                          setReplaceCaptionHinglish(vid.captionHinglish);
-                        }}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs hover:bg-muted"
+                            label: vid.titleHinglish,
+                          })
+                        }
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs sm:text-sm font-medium hover:bg-muted"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         Replace
@@ -620,7 +516,7 @@ export function StudioMediaManager() {
                       <button
                         type="button"
                         onClick={() => handleDelete("video", vid.id)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/30 text-red-500 text-xs hover:bg-red-500/10"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-red-500/30 text-red-500 text-xs sm:text-sm font-medium hover:bg-red-500/10"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Delete
