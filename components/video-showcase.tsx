@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
-import { Film } from "lucide-react";
+import React, { useState } from "react";
+import { Film, Maximize2 } from "lucide-react";
 import { VIDEOS } from "@/lib/site-content";
 import { useLanguage } from "./providers";
+import { MediaLightbox } from "./media-lightbox";
 
 export function VideoShowcase({
   videos: showcaseVideos = VIDEOS,
@@ -11,6 +12,7 @@ export function VideoShowcase({
   videos?: typeof VIDEOS;
 }) {
   const { language, t } = useLanguage();
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   return (
     <section
@@ -32,7 +34,7 @@ export function VideoShowcase({
 
         {/* Responsive Video Grid — portrait & landscape aspect ratios preserved without mobile overflow */}
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {showcaseVideos.map((video) => {
+          {showcaseVideos.map((video, index) => {
             const title =
               language === "hinglish" ? video.titleHinglish : video.titleEn;
             const caption =
@@ -74,18 +76,42 @@ export function VideoShowcase({
                       {caption}
                     </p>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-sandstone)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)]">
-                    <Film className="h-3 w-3 text-[var(--accent-gold)]" aria-hidden="true" />
-                    <span>
-                      {isPortrait ? t.videos.portraitTag : t.videos.landscapeTag}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="inline-flex items-center gap-1 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-sandstone)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)]">
+                      <Film className="h-3 w-3 text-[var(--accent-gold)]" aria-hidden="true" />
+                      <span>
+                        {isPortrait ? t.videos.portraitTag : t.videos.landscapeTag}
+                      </span>
                     </span>
-                  </span>
+                    <button
+                      type="button"
+                      onClick={() => setLightboxIndex(index)}
+                      aria-label={`Open ${title} in full view`}
+                      title="Full View"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-sandstone)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
+                    >
+                      <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               </article>
             );
           })}
         </div>
       </div>
+
+      <MediaLightbox
+        items={showcaseVideos.map((v) => ({
+          src: v.src,
+          alt: language === "hinglish" ? v.titleHinglish : v.titleEn,
+          caption: language === "hinglish" ? v.captionHinglish : v.captionEn,
+          poster: v.poster,
+          type: "video" as const,
+        }))}
+        currentIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onChangeIndex={setLightboxIndex}
+      />
     </section>
   );
 }

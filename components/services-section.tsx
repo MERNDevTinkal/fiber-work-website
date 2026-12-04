@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import {
@@ -19,6 +19,7 @@ import {
 import { BUSINESS_CONFIG } from "@/lib/business-config";
 import { SERVICES, type ServiceItem } from "@/lib/site-content";
 import { useLanguage } from "./providers";
+import { MediaLightbox } from "./media-lightbox";
 
 function ServiceIcon({ iconKey }: { iconKey: ServiceItem["iconKey"] }) {
   const cls = "h-5 w-5";
@@ -48,6 +49,13 @@ function ServiceIcon({ iconKey }: { iconKey: ServiceItem["iconKey"] }) {
 
 export function ServicesSection() {
   const { language, t } = useLanguage();
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const serviceMediaItems = SERVICES.filter((s) => Boolean(s.image)).map((s) => ({
+    src: s.image!,
+    alt: language === "hinglish" ? s.titleHinglish : s.titleEn,
+    caption: language === "hinglish" ? s.titleHinglish : s.titleEn,
+    type: "image" as const,
+  }));
 
   const handleServiceEnquire = (serviceTitle: string) => {
     window.dispatchEvent(
@@ -95,7 +103,17 @@ export function ServicesSection() {
               >
                 <div>
                   {service.image && (
-                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-sandstone)]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const idx = serviceMediaItems.findIndex(
+                          (m) => m.src === service.image
+                        );
+                        setLightboxIndex(idx >= 0 ? idx : 0);
+                      }}
+                      aria-label={`View ${title} full size`}
+                      className="relative block aspect-[16/9] w-full cursor-zoom-in overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-sandstone)] text-left"
+                    >
                       <Image
                         src={service.image}
                         alt={title}
@@ -103,7 +121,7 @@ export function ServicesSection() {
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
                       />
-                    </div>
+                    </button>
                   )}
 
                   <div className="p-5 sm:p-6">
@@ -147,6 +165,13 @@ export function ServicesSection() {
           </p>
         </div>
       </div>
+
+      <MediaLightbox
+        items={serviceMediaItems}
+        currentIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onChangeIndex={setLightboxIndex}
+      />
     </section>
   );
 }
