@@ -386,10 +386,10 @@ export function StudioMediaManager() {
                 setAddFile(null);
                 if (addInputRef.current) addInputRef.current.value = "";
               }}
-              className={`shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+              className={`shrink-0 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer active:scale-[0.98] ${
                 activeTab === tab.id
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:text-foreground"
+                  ? "border-primary bg-primary text-primary-foreground shadow-md"
+                  : "border-border bg-card text-foreground shadow-xs hover:bg-muted"
               }`}
             >
               {tab.label}
