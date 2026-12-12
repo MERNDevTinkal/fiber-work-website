@@ -123,7 +123,7 @@ export async function uploadMediaFile(
   folder: "images" | "videos"
 ): Promise<string> {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").toLowerCase();
-  const uniqueName = `${Date.now()}-${safeName}`;
+  const uniqueName = `abhi-fiber-art-sheikhpura-bihar-${Date.now()}-${safeName}`;
   const token = getBlobToken();
 
   if (token) {

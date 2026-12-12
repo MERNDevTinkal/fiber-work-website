@@ -237,9 +237,9 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       heading: "Craftsmanship Behind Every Detail",
       roleTitle: "Architectural Fiber Work Fabricator & Contractor",
       description:
-        "Abhi Creation Fiber Work focuses on decorative architectural work for banquet halls and marriage halls. Our work is centred around detailed designs, elegant finishes, and customised architectural elements that help create memorable spaces.",
+        "Abhi Creation Fiber Work (Abhi Fiber Art) in Sheikhpura, Bihar specialises in custom fiber art, architectural fiber work, and decorative FRP design for banquet halls and marriage halls. Our work centres on detailed carvings, durable finishes, and customised architectural elements.",
       detailNote:
-        "Every project begins with a direct conversation about your venue layout, elevation vision, material preference, and site requirements.",
+        "Based in Sheikhpura, Bihar, we serve projects across Patna, Gaya, Nalanda, Nawada, Lakhisarai, Jamui, Munger, Bhagalpur, Begusarai, all of Bihar, and across India — starting with a direct conversation about your layout, elevation vision, and site requirements.",
       whatsappCta: "Discuss Your Project",
       callCta: "Call Directly",
       photoBadge: "Abhimanyu Chaurasiya",
@@ -250,7 +250,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       eyebrow: "OUR SERVICES",
       heading: "Architectural Fiber & Decorative Solutions",
       subheading:
-        "Specialised decorative elements crafted for banquet halls, marriage halls, and commercial venue exteriors.",
+        "Custom fiber art design, decorative fabrication, and installation crafted in Sheikhpura, Bihar for banquet halls, marriage halls, and commercial venues across Bihar and India.",
       enquireCta: "Enquire for This Work",
       scopeNote:
         "Design, material (FRP or other architectural fiber composites), dimensions, finish, fabrication, and installation scope are confirmed according to your specific project requirements. Decorative architectural fabrication only; civil structure is coordinated with your site team.",
@@ -405,7 +405,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       eyebrow: "CONTACT & PROJECT ENQUIRY",
       heading: "Let's Build Something Beautiful Together.",
       subheading:
-        "Planning a new banquet hall or marriage hall? Share your requirements with us and start a direct conversation on WhatsApp or phone.",
+        "Planning a banquet hall, marriage hall, or custom fiber art project in Sheikhpura, Patna, Gaya, Nalanda, Nawada, Lakhisarai, Jamui, Munger, Bhagalpur, Begusarai, or anywhere in India? Contact us on WhatsApp or phone.",
       directTitle: "Direct Contact Details",
       phoneLabel: "Phone",
       whatsappLabel: "WhatsApp",
@@ -531,9 +531,9 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       heading: "Har Detail Ke Peeche Ki Karigari",
       roleTitle: "Architectural Fiber Work Fabricator & Contractor",
       description:
-        "Abhi Creation Fiber Work banquet halls aur marriage halls ke liye decorative architectural work par kaam karta hai. Hamara focus barik design, shandaar finishing aur customised architectural elements par hai jo kisi bhi venue ko yaadgaar banate hain.",
+        "Abhi Creation Fiber Work (Abhi Fiber Art) Sheikhpura, Bihar mein banquet halls aur marriage halls ke liye custom fiber art, architectural fiber work aur decorative FRP design par kaam karta hai. Hamara focus barik karigari, shandaar finishing aur customised architectural elements par hai.",
       detailNote:
-        "Har project ki shuruat aapke hall ke layout, elevation design, material preference aur site ki zaroorat par seedhi baat-cheet se hoti hai.",
+        "Sheikhpura, Bihar se hum Patna, Gaya, Nalanda, Nawada, Lakhisarai, Jamui, Munger, Bhagalpur, Begusarai, poore Bihar aur poore India mein projects karte hain — har project ki shuruat layout, elevation design aur site ki zaroorat par seedhi baat-cheet se hoti hai.",
       whatsappCta: "Project Discuss Karein",
       callCta: "Seedhe Call Karein",
       photoBadge: "Abhimanyu Chaurasiya",
@@ -544,7 +544,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       eyebrow: "HAMARI SERVICES",
       heading: "Architectural Fiber & Decorative Solutions",
       subheading:
-        "Banquet halls, marriage halls aur grand event venues ke liye custom decorative architectural kaam.",
+        "Sheikhpura, Bihar se poore Bihar aur India mein banquet halls, marriage halls aur grand event venues ke liye custom fiber art design aur decorative architectural kaam.",
       enquireCta: "Is Kaam ki Enquiry Karein",
       scopeNote:
         "Note: Har project ke liye design, material (FRP ya anya decorative architectural composites), naap, finish, fabrication aur installation scope pehle discuss karke confirm kiya jata hai. Yeh decorative architectural work hai; civil structure aapki site team ke saath coordinate hota hai.",
@@ -699,7 +699,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       eyebrow: "CONTACT & PROJECT ENQUIRY",
       heading: "Chaliye Milkar Kuch Shandaar Banate Hain.",
       subheading:
-        "Naya banquet hall ya marriage hall plan kar rahe hain? Apni requirements share karein aur seedhe WhatsApp ya phone par baat karein.",
+        "Sheikhpura, Patna, Gaya, Nalanda, Nawada, Lakhisarai, Jamui, Munger, Bhagalpur, Begusarai ya poore India mein naya banquet hall, marriage hall ya custom fiber art project plan kar rahe hain? WhatsApp ya phone par seedhe baat karein.",
       directTitle: "Seedhe Sampark Karein",
       phoneLabel: "Phone",
       whatsappLabel: "WhatsApp",
