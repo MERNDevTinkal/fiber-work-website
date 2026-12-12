@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/studio-media", "/api/media"],
+      disallow: ["/studio-media", "/api/media", "/api/studio-auth", "/api/chat"],
     },
     ...(BUSINESS_CONFIG.siteUrl
       ? { sitemap: `${BUSINESS_CONFIG.siteUrl}/sitemap.xml` }
